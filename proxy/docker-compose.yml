@@ -152,6 +152,17 @@ services:
     - kuma.whoami.http.headers=${KUMA_CFHEADERS}
     - kuma.whoami.http.parent_name=proxy
 
+  warp-proxy:
+    container_name: warp-proxy
+    hostname: warp-proxy
+    image: ghcr.io/kingcc/warproxy:latest
+    restart: always
+    networks:
+      warp-proxy:
+    volumes:
+      - ${DOCKERDIR}/warp-proxy/config:/config
+
+
 #Shared Networks between containers
 networks:
   #Internal Docker Networks
@@ -173,6 +184,8 @@ networks:
     name: misc
   docker-api:
     name: docker-api
+  warp-proxy:
+    name: warp-proxy
   games:
     name: games
     ipam:

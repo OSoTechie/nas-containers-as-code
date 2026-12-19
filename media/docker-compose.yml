@@ -26,7 +26,7 @@ services:
     - traefik.enable=false
     # AutoKuma - Uptime Kuma Monitor
     - kuma.plex.http.name=Plex
-    - kuma.plex.http.url=http://10.1.11.100:32400/identity
+    - kuma.plex.http.url=https://10.1.11.100:32400/identity
     - kuma.plex.http.parent_name=media
 
 
