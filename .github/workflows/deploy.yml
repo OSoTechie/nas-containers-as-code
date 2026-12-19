@@ -100,12 +100,16 @@ jobs:
       # ===========================
       # Install and connect to Wireguard
       - name: Connect to Wireguard
+        env:
+          WG_CONFIG_FILE: ${{ secrets.WG_CONFIG_FILE }}
         run: |
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends resolvconf wireguard
-          echo "${{ secrets.WG_CONFIG_FILE }}" > wg0.conf
-          sudo chmod 600 wg0.conf
-          sudo wg-quick up ./wg0.conf
+          sudo install -d -m 700 /etc/wireguard
+          sudo install -m 600 /dev/null /etc/wireguard/wg0.conf
+          printf '%s\n' "$WG_CONFIG_FILE" |
+            sudo tee /etc/wireguard/wg0.conf >/dev/null
+          sudo wg-quick up wg0
 
        # STEP - Add Route to NAS
       # ========================
@@ -299,8 +303,7 @@ jobs:
       #backup/dockhand tooling can read the same files the workflow just
       #deployed. Uses rsync --delete so retired stack directories (e.g.
       #'ai/') are removed on the NAS, not orphaned forever. Excludes
-      #repo-meta dirs (.git, .github, .vscode) and the wireguard config
-      #we used for this run (belt-and-braces; we already rm'd it).
+      #repo-meta dirs (.git, .github, .vscode) and any wireguard config.
       #
       #Why -rlvz + --no-perms/owner/group/times instead of -a:
       #The /config/stacks/* directories on the NAS are owned by root.
@@ -316,8 +319,6 @@ jobs:
       #in this repo so dropping perms is safe.
       - name: Copy Content Locally
         run: |
-          #cleanup working files
-          rm ./wg0.conf
           rsync -rlvz --delete \
             --no-perms --no-owner --no-group --no-times \
             --exclude='.git' --exclude='.github' --exclude='.vscode' \
@@ -330,4 +331,9 @@ jobs:
       - name: Disconnect from Wireguard
         if: always()
         run: |
-          sudo ip link delete wg0
+          status=0
+          if sudo ip link show wg0 >/dev/null 2>&1; then
+            sudo wg-quick down wg0 || status=$?
+          fi
+          sudo rm -f /etc/wireguard/wg0.conf
+          exit "$status"
