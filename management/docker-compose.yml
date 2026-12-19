@@ -97,11 +97,28 @@ services:
     - kuma.dozzle.http.parent_name=management
 
 
+docker-socket-proxy:
+  container_name: docker-socket-proxy
+  hostname: docker-socket-proxy
+  image: tecnativa/docker-socket-proxy
+  restart: always
+  networks:
+    docker-api:
+  volumes:
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+  environment:
+    CONTAINERS: 1
+    EVENTS: 1
+    NETWORKS: 1
+    POST: 0
+
 #Shared Networks between containers
 networks:
   #Internal Docker Networks
   management:
     name: management
+  docker-api:
+    name: docker-api
   #External VLANs
   IoT:
     name: O.and.A (IoT)
