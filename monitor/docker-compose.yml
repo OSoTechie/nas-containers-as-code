@@ -7,6 +7,7 @@ services:
     restart: always
     networks:
        monitor:
+       docker-api:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /dev/nvme0:/dev/nvme0:ro
@@ -25,6 +26,7 @@ services:
     environment:
     - TZ=${TZ}
     - GLANCES_OPT=-w
+    - DOCKER_HOST=tcp://docker-socket-proxy:2375
     labels:
     # Traefik - Service
     - traefik.enable=true
@@ -47,6 +49,7 @@ services:
     restart: always
     networks:
        monitor:
+       docker-api:
     cap_add:
       - SYS_PTRACE
     security_opt:
@@ -60,9 +63,9 @@ services:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
       - /etc/os-release:/host/etc/os-release:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
     environment:
       - TZ=${TZ}
+      - DOCKER_HOST=tcp://docker-socket-proxy:2375
     labels:
     # Traefik - Service
     - traefik.enable=true
@@ -85,15 +88,16 @@ services:
     restart: always
     networks:
       monitor:
+      docker-api:
     environment:
       TZ: ${TZ}
+      AUTOKUMA__DOCKER__HOSTS: tcp://docker-socket-proxy:2375
       AUTOKUMA__KUMA__URL: ${KUMA_URL}
       AUTOKUMA__KUMA__USERNAME: ${KUMA_USERNAME}
       AUTOKUMA__KUMA__PASSWORD: ${KUMA_PASSWORD}
       AUTOKUMA__DEFAULT_SETTINGS: |-
         *.max_retries: 5
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - ${DOCKERDIR}/autokuma/data:/data
     labels:
     # AutoKuma - Parent Group Definitions
@@ -115,3 +119,5 @@ networks:
   #Internal Docker Networks
   monitor:
     name: monitor
+  docker-api:
+    name: docker-api

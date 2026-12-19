@@ -163,32 +163,6 @@ services:
     - kuma.sabnzbd.http.parent_name=media
 
 
-  Wrapperr:
-    container_name: Wrapperr
-    hostname: Wrapperr
-    image: ghcr.io/aunefyren/wrapperr:latest
-    restart: always
-    networks:
-       media:
-    volumes:
-      - ${DOCKERDIR}/Wrapperr:/app/config
-    environment:
-      - TZ=${TZ}
-    labels:
-    # Traefik - Service
-    - traefik.enable=true
-    - traefik.http.services.wrapperr.loadbalancer.server.port=8282
-    # Traefik - Router - HTTPS
-    - traefik.http.routers.wrapperr.rule=Host(`wrapperr.${DOMAIN}`)
-    - traefik.http.routers.wrapperr.entryPoints=websecure
-    - traefik.http.routers.wrapperr.middlewares=Real-IP@file, Headers@file
-    # AutoKuma - Uptime Kuma Monitor
-    - kuma.wrapperr.http.name=Wrapperr
-    - kuma.wrapperr.http.url=https://wrapperr.${DOMAIN}
-    - kuma.wrapperr.http.headers=${KUMA_CFHEADERS}
-    - kuma.wrapperr.http.parent_name=media
-
-
   Tautulli:
     container_name: Tautulli
     hostname: tautulli

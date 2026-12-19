@@ -14,6 +14,7 @@ services:
       - --api.debug=true
       # Enable Docker
       - --providers.docker=true
+      - --providers.docker.endpoint=tcp://docker-socket-proxy:2375
       - --providers.docker.exposedByDefault=false
       # Setup EntryPoints
       #- --entryPoints.web.address=:80
@@ -62,8 +63,8 @@ services:
       ai:
       misc:
       games:
+      docker-api:
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - ${DOCKERDIR}/traefik/config:/etc/traefik
       - ${DOCKERDIR}/traefik/logs:/var/log/traefik
       #- ${DOCKERDIR}/certs:/certs
@@ -170,6 +171,8 @@ networks:
     name: ai
   misc:
     name: misc
+  docker-api:
+    name: docker-api
   games:
     name: games
     ipam:
